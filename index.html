@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShieldScan AI — Identity &amp; Document Screening System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- External Libraries via CDN -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Global Confirmation Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-icon-badge warn">
+          <i data-lucide="alert-triangle"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title">Confirm Action</h3>
+          <p id="confirm-message" class="muted-text">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button id="confirm-ok-btn" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgot-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-icon-badge info">
+          <i data-lucide="key-round"></i>
+        </div>
+        <div>
+          <h3>Reset Local Account Password</h3>
+          <p class="muted-text">Enter your registered email to reset your password in local storage (Educational Demo).</p>
+        </div>
+      </div>
+      <form id="forgot-form" class="stack-sm">
+        <div class="form-group">
+          <label for="forgot-email">Registered Email</label>
+          <input type="email" id="forgot-email" required placeholder="student@college.edu" />
+        </div>
+        <div class="form-group">
+          <label for="forgot-new-pass">New Password (min 6 chars)</label>
+          <input type="password" id="forgot-new-pass" required minlength="6" placeholder="••••••••" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="forgot-close-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LANDING VIEW ==================== -->
+  <div id="view-landing" class="landing-shell">
+    <header class="landing-header">
+      <div class="container nav-inner">
+        <a href="#hero" class="brand-logo">
+          <span class="brand-mark"><i data-lucide="shield-check"></i></span>
+          <span>ShieldScan<span class="accent-text">AI</span></span>
+        </a>
+        <nav class="landing-nav" id="landing-nav">
+          <a href="#hero">Home</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#about">About</a>
+        </nav>
+        <div class="nav-cta">
+          <button class="btn btn-ghost-light" data-open-auth="login">Login</button>
+          <button class="btn btn-primary" data-open-auth="register">Get Started</button>
+          <button class="mobile-landing-toggle" id="landing-menu-btn" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill-badge">
+            <i data-lucide="cpu"></i>
+            <span>Educational Cybersecurity Screening Platform</span>
+          </div>
+          <h1>AI-Powered Identity &amp; Document Screening</h1>
+          <p class="hero-subtitle">
+            An intelligent document screening platform that helps identify suspicious document characteristics using OCR, image analysis, and AI-assisted verification.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" data-open-auth="register">
+              <span>Get Started</span>
+              <i data-lucide="arrow-right"></i>
+            </button>
+            <a href="#features" class="btn btn-outline-light btn-lg">
+              <span>Explore Features</span>
+            </a>
+            <button class="btn btn-ghost-light btn-lg" id="landing-demo-btn">
+              <i data-lucide="sparkles"></i>
+              <span>Try Demo Account</span>
+            </button>
+          </div>
+          <div class="hero-metrics">
+            <div><strong>OCR</strong><span>Tesseract.js Engine</span></div>
+            <div><strong>6 Checks</strong><span>Multi-Factor Rules</span></div>
+            <div><strong>0–100</strong><span>Transparent Scoring</span></div>
+          </div>
+        </div>
+
+        <!-- Cybersecurity SVG Illustration -->
+        <div class="hero-visual">
+          <div class="cyber-card-frame">
+            <div class="cyber-card-top">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+              <span class="mono-label">DOCUMENT_SCREENING_PIPELINE.v2</span>
+            </div>
+            <svg viewBox="0 0 460 330" class="cyber-svg" aria-label="Cybersecurity Document Scanning Illustration">
+              <defs>
+                <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#0f172a" />
+                  <stop offset="100%" stop-color="#1e293b" />
+                </linearGradient>
+                <linearGradient id="blueGlow" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.1" />
+                  <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.1" />
+                </linearGradient>
+              </defs>
+              <rect width="460" height="330" rx="12" fill="url(#bgGrad)" />
+              <g stroke="#1e3a5f" stroke-width="0.6" opacity="0.5">
+                <line x1="0" y1="55" x2="460" y2="55" />
+                <line x1="0" y1="110" x2="460" y2="110" />
+                <line x1="0" y1="165" x2="460" y2="165" />
+                <line x1="0" y1="220" x2="460" y2="220" />
+                <line x1="0" y1="275" x2="460" y2="275" />
+                <line x1="90" y1="0" x2="90" y2="330" />
+                <line x1="180" y1="0" x2="180" y2="330" />
+                <line x1="270" y1="0" x2="270" y2="330" />
+                <line x1="360" y1="0" x2="360" y2="330" />
+              </g>
+              <rect x="42" y="54" width="236" height="156" rx="12" fill="#132238" stroke="#3b82f6" stroke-width="1.5" />
+              <rect x="58" y="72" width="54" height="68" rx="6" fill="#1e3a5f" stroke="#60a5fa" stroke-width="1" />
+              <circle cx="85" cy="95" r="12" fill="#60a5fa" opacity="0.7" />
+              <path d="M67 130 C67 116 103 116 103 130" fill="#60a5fa" opacity="0.55" />
+              <rect x="126" y="76" width="128" height="10" rx="4" fill="#3b82f6" opacity="0.8" />
+              <rect x="126" y="96" width="96" height="8" rx="4" fill="#94a3b8" opacity="0.55" />
+              <rect x="126" y="114" width="112" height="8" rx="4" fill="#94a3b8" opacity="0.45" />
+              <rect x="126" y="132" width="84" height="8" rx="4" fill="#94a3b8" opacity="0.4" />
+              <rect x="58" y="158" width="204" height="32" rx="6" fill="#0b1526" stroke="#1e3a5f" />
+              <text x="70" y="178" fill="#60a5fa" font-family="monospace" font-size="11">ID: SYN-9042-8810 [DEMO]</text>
+              <rect x="34" y="128" width="252" height="4" fill="url(#blueGlow)">
+                <animate attributeName="y" values="62;196;62" dur="3.6s" repeatCount="indefinite" />
+              </rect>
+              <circle cx="368" cy="126" r="56" fill="#0f172a" stroke="#1e3a5f" stroke-width="8" />
+              <circle cx="368" cy="126" r="56" fill="none" stroke="#10b981" stroke-width="8" stroke-dasharray="280 352" stroke-linecap="round" transform="rotate(-90 368 126)" />
+              <text x="368" y="122" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="24" font-weight="700">14</text>
+              <text x="368" y="142" text-anchor="middle" fill="#10b981" font-family="Inter, sans-serif" font-size="10" font-weight="600">LOW RISK</text>
+              <rect x="42" y="232" width="122" height="62" rx="8" fill="#132238" stroke="#10b981" stroke-opacity="0.5" />
+              <text x="56" y="254" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">OCR CONFIDENCE</text>
+              <text x="56" y="278" fill="#10b981" font-size="16" font-weight="700" font-family="Inter, sans-serif">94.2%</text>
+              <rect x="176" y="232" width="122" height="62" rx="8" fill="#132238" stroke="#3b82f6" stroke-opacity="0.5" />
+              <text x="190" y="254" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">IMAGE SHARPNESS</text>
+              <text x="190" y="278" fill="#60a5fa" font-size="16" font-weight="700" font-family="Inter, sans-serif">PASS</text>
+              <rect x="310" y="232" width="110" height="62" rx="8" fill="#132238" stroke="#f59e0b" stroke-opacity="0.5" />
+              <text x="322" y="254" fill="#94a3b8" font-size="10" font-family="Inter, sans-serif">SHA-256 HASH</text>
+              <text x="322" y="278" fill="#f59e0b" font-size="15" font-weight="700" font-family="Inter, sans-serif">UNIQUE</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="landing-section light-section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="section-tag">CAPABILITIES</span>
+          <h2>Enterprise-Grade Screening Modules</h2>
+          <p>Transparent rule-based checks combined with OCR and pixel-level image diagnostics.</p>
+        </div>
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="scan-search"></i></div>
+            <h3>Intelligent Document Screening</h3>
+            <p>Multi-factor evaluation across resolution, blur, lighting, field completeness, and duplicate hashing.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="file-text"></i></div>
+            <h3>OCR Text Extraction</h3>
+            <p>Client-side Tesseract.js extraction for names, ID numbers, DOB, and expiry dates with manual editing.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="shield-alert"></i></div>
+            <h3>Suspicious Pattern Detection</h3>
+            <p>Detects conflicting date formats, expired credentials, and localized compression or noise anomalies.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="gauge"></i></div>
+            <h3>Risk Score Analysis</h3>
+            <p>Transparent 0–100 weighted scoring model categorizing documents into Low, Medium, or High screening risk.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="file-down"></i></div>
+            <h3>Automated Report Generation</h3>
+            <p>Generates formatted, downloadable PDF verification reports and printable summaries with disclaimers.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="lock"></i></div>
+            <h3>Secure Document Handling</h3>
+            <p>Explicit consent gates, client-side processing, SHA-256 hashing, and optional temporary document cleanup.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="landing-section dark-section">
+      <div class="container">
+        <div class="section-heading light">
+          <span class="section-tag">WORKFLOW</span>
+          <h2>How Screening Works</h2>
+          <p>Four transparent steps from document upload to downloadable verification report.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">01</span>
+            <h4>Upload Document</h4>
+            <p>Upload a JPG, PNG, or PDF identity document (or generate a synthetic test card) and provide explicit consent.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">02</span>
+            <h4>Extract Document Information</h4>
+            <p>Tesseract.js extracts readable text and parses key fields, allowing you to review or correct OCR mistakes.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">03</span>
+            <h4>Analyze Suspicious Characteristics</h4>
+            <p>Canvas image analysis, text consistency rules, date logic checks, and SHA-256 duplicate lookup run automatically.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">04</span>
+            <h4>Generate Screening Results</h4>
+            <p>View the weighted risk score, AI-assisted plain-English summary, and export a formal PDF verification report.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About & Disclaimer -->
+    <section id="about" class="landing-section light-section">
+      <div class="container about-grid">
+        <div>
+          <span class="section-tag">ABOUT THE PROJECT</span>
+          <h2>Academic Cybersecurity Mini-Project</h2>
+          <p class="about-text">
+            <strong>ShieldScan AI</strong> is an educational demonstration system built to illustrate how automated identity document screening pipelines combine Optical Character Recognition (OCR), image quality heuristics, rule-based validation, and AI explanations.
+          </p>
+          <div class="disclaimer-box">
+            <i data-lucide="info"></i>
+            <div>
+              <strong>Important Screening Disclaimer:</strong> Automated screening indicators, blur metrics, and anomaly heuristics do <em>not</em> conclusively establish whether a document is genuine or fraudulent. Always perform manual human verification against official issuing authorities.
+            </div>
+          </div>
+        </div>
+        <div class="about-tech-card">
+          <h3>Core Architecture</h3>
+          <ul class="check-list">
+            <li><i data-lucide="check-circle-2"></i> Tesseract.js Browser OCR Engine</li>
+            <li><i data-lucide="check-circle-2"></i> PDF.js High-DPI Document Rendering</li>
+            <li><i data-lucide="check-circle-2"></i> HTML5 Canvas Laplacian &amp; Variance Checks</li>
+            <li><i data-lucide="check-circle-2"></i> Web Crypto SHA-256 Duplicate Detection</li>
+            <li><i data-lucide="check-circle-2"></i> Chart.js Analytics &amp; jsPDF Reporting</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="landing-footer">
+      <div class="container footer-inner">
+        <div class="brand-logo">
+          <span class="brand-mark"><i data-lucide="shield-check"></i></span>
+          <span>ShieldScan<span class="accent-text">AI</span></span>
+        </div>
+        <p class="footer-note">
+          AI-Based Fake Identity &amp; Document Screening System — Educational Demonstration Only. Do not upload real sensitive personal documents.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== AUTHENTICATION VIEW ==================== -->
+  <div id="view-auth" class="auth-shell hidden">
+    <div class="auth-left">
+      <button class="btn btn-ghost-light btn-sm back-home-btn" id="auth-back-btn">
+        <i data-lucide="arrow-left"></i> Back to Home
+      </button>
+      <div class="auth-left-content">
+        <div class="brand-logo large">
+          <span class="brand-mark"><i data-lucide="shield-check"></i></span>
+          <span>ShieldScan<span class="accent-text">AI</span></span>
+        </div>
+        <h2>Secure Document Screening Workspace</h2>
+        <p>Sign in to upload synthetic identity samples, inspect OCR extraction, evaluate screening risk scores, and export PDF verification reports.</p>
+        <div class="auth-highlights">
+          <div class="auth-hl-item"><i data-lucide="lock"></i> Client-side SHA-256 password &amp; file hashing</div>
+          <div class="auth-hl-item"><i data-lucide="eye-off"></i> Privacy-first temporary file processing</div>
+          <div class="auth-hl-item"><i data-lucide="sparkles"></i> Built-in synthetic document generator</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login">Login</button>
+          <button class="auth-tab" id="tab-register">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form">
+          <h3>Welcome Back</h3>
+          <p class="muted-text">Enter your credentials to access your screening dashboard.</p>
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" required placeholder="analyst@shieldscan.edu" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="login-password" required placeholder="••••••••" />
+              <button type="button" class="toggle-pass-btn" data-target="login-password" aria-label="Toggle password visibility">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="form-row-between">
+            <label class="checkbox-label">
+              <input type="checkbox" id="login-remember" checked />
+              <span>Remember me</span>
+            </label>
+            <button type="button" class="link-btn" id="open-forgot-btn">Forgot password?</button>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Login to Dashboard</button>
+          <div class="divider-or"><span>OR</span></div>
+          <button type="button" class="btn btn-secondary btn-block" id="auth-demo-login-btn">
+            <i data-lucide="sparkles"></i> Instant Demo Login (Demo Student)
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden">
+          <h3>Create Account</h3>
+          <p class="muted-text">Register a new analyst profile for this browser session.</p>
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" required minlength="2" placeholder="Aarav Sharma" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" required placeholder="aarav@college.edu" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 6 characters)</label>
+            <div class="password-wrap">
+              <input type="password" id="reg-password" required minlength="6" placeholder="••••••••" />
+              <button type="button" class="toggle-pass-btn" data-target="reg-password" aria-label="Toggle password visibility">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-confirm">Confirm Password</label>
+            <div class="password-wrap">
+              <input type="password" id="reg-confirm" required minlength="6" placeholder="••••••••" />
+              <button type="button" class="toggle-pass-btn" data-target="reg-confirm" aria-label="Toggle password visibility">
+                <i data-lucide="eye"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="view-app" class="app-shell hidden">
+    <!-- Sidebar Backdrop (Mobile) -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="app-sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <a href="#" class="brand-logo" data-nav="dashboard">
+          <span class="brand-mark"><i data-lucide="shield-check"></i></span>
+          <span>ShieldScan<span class="accent-text">AI</span></span>
+        </a>
+        <button id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Close sidebar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-nav="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+        <button class="nav-item" data-nav="upload"><i data-lucide="upload-cloud"></i><span>Upload Document</span></button>
+        <button class="nav-item" data-nav="screening"><i data-lucide="scan-line"></i><span>Document Screening</span></button>
+        <button class="nav-item" data-nav="history"><i data-lucide="history"></i><span>Screening History</span></button>
+        <button class="nav-item" data-nav="reports"><i data-lucide="file-bar-chart"></i><span>Verification Reports</span></button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-nav="profile"><i data-lucide="user-circle"></i><span>Profile</span></button>
+        <button class="nav-item" data-nav="settings"><i data-lucide="settings"></i><span>Settings</span></button>
+        <button class="nav-item logout-nav" id="sidebar-logout-btn"><i data-lucide="log-out"></i><span>Logout</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="edu-badge">
+          <i data-lucide="graduation-cap"></i>
+          <div>
+            <strong>Demo Mode Ready</strong>
+            <span>Educational Project</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="app-main">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-sidebar-btn" class="icon-btn mobile-only" aria-label="Open menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2 id="topbar-page-title" class="topbar-title">Dashboard</h2>
+        </div>
+
+        <div class="topbar-right">
+          <div class="topbar-search">
+            <i data-lucide="search"></i>
+            <input type="text" id="topbar-quick-search" placeholder="Search Ref ID or document..." />
+          </div>
+
+          <div class="notif-wrap">
+            <button id="notif-btn" class="icon-btn" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span id="notif-dot" class="notif-dot hidden"></span>
+            </button>
+            <div id="notif-dropdown" class="notif-dropdown hidden">
+              <div class="notif-header">
+                <strong>Recent Alerts</strong>
+                <button id="notif-clear-btn" class="link-btn">Mark read</button>
+              </div>
+              <div id="notif-list" class="notif-list"></div>
+            </div>
+          </div>
+
+          <button class="user-pill" data-nav="profile">
+            <span id="topbar-avatar" class="avatar-circle">U</span>
+            <span id="topbar-user-name" class="user-pill-name">User</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Pages Container -->
+      <main class="page-content">
+
+        <!-- 1. DASHBOARD PAGE -->
+        <section id="page-dashboard" class="app-page">
+          <div class="page-header-row">
+            <div>
+              <h1 id="dashboard-welcome">Welcome back, User</h1>
+              <p class="muted-text">Monitor screening metrics, risk distributions, and recent identity verification activity.</p>
+            </div>
+            <div class="quick-actions">
+              <button class="btn btn-primary" data-nav="upload"><i data-lucide="plus-circle"></i> Upload New Document</button>
+              <button class="btn btn-secondary" id="dash-load-demo-btn"><i data-lucide="flask-conical"></i> Load Demo Sample</button>
+              <button class="btn btn-secondary" data-nav="reports"><i data-lucide="file-text"></i> View Reports</button>
+            </div>
+          </div>
+
+          <div id="demo-data-banner" class="info-banner hidden">
+            <i data-lucide="info"></i>
+            <span>Records marked with <strong>[DEMO]</strong> are synthetic demonstration samples loaded for educational testing.</span>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue"><i data-lucide="files"></i></div>
+              <div class="stat-body">
+                <span class="stat-label">Total Documents Screened</span>
+                <strong id="stat-total" class="stat-value">0</strong>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><i data-lucide="shield-check"></i></div>
+              <div class="stat-body">
+                <span class="stat-label">Low Risk Documents</span>
+                <strong id="stat-low" class="stat-value">0</strong>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange"><i data-lucide="alert-circle"></i></div>
+              <div class="stat-body">
+                <span class="stat-label">Medium Risk Documents</span>
+                <strong id="stat-medium" class="stat-value">0</strong>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon red"><i data-lucide="shield-alert"></i></div>
+              <div class="stat-body">
+                <span class="stat-label">High Risk Documents</span>
+                <strong id="stat-high" class="stat-value">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Monthly Document Screening Activity</h3>
+                <span class="badge neutral">Last 6 Months</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-monthly"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Screening Risk Distribution</h3>
+                <span class="badge neutral">By Category</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-risk"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity Table -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Screening Activity</h3>
+              <button class="link-btn" data-nav="history">View All History &rarr;</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Document Name</th>
+                    <th>Document Type</th>
+                    <th>Screening Date</th>
+                    <th>Risk Score</th>
+                    <th>Risk Level</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-activity-tbody"></tbody>
+              </table>
+            </div>
+            <div id="recent-empty" class="empty-state hidden">
+              <i data-lucide="folder-open"></i>
+              <h4>No Screenings Yet</h4>
+              <p>Upload a document or click "Load Demo Sample" to test the screening pipeline.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. DOCUMENT UPLOAD PAGE -->
+        <section id="page-upload" class="app-page hidden">
+          <div class="page-header-row">
+            <div>
+              <h1>Upload Identity Document</h1>
+              <p class="muted-text">Upload an image or PDF document, or generate a synthetic test card for demonstration.</p>
+            </div>
+          </div>
+
+          <!-- Demonstration Sample Generator -->
+          <div class="card demo-generator-card">
+            <div class="card-header">
+              <div>
+                <h3><i data-lucide="sparkles"></i> Demonstration Mode — Synthetic Test Documents</h3>
+                <p class="muted-text">Click any scenario below to synthesize a fictional watermarked ID document directly in your browser:</p>
+              </div>
+              <span class="badge blue">Synthetic Only</span>
+            </div>
+            <div class="demo-btn-grid">
+              <button class="btn btn-secondary btn-sm" data-demo-type="valid">
+                <span class="dot green"></span> Clear Synthetic ID (Low Risk)
+              </button>
+              <button class="btn btn-secondary btn-sm" data-demo-type="blurry">
+                <span class="dot orange"></span> Blurry &amp; Dark Passport
+              </button>
+              <button class="btn btn-secondary btn-sm" data-demo-type="missing">
+                <span class="dot red"></span> Missing Fields &amp; Expired Licence
+              </button>
+              <button class="btn btn-secondary btn-sm" data-demo-type="anomaly">
+                <span class="dot red"></span> Inconsistent Dates &amp; Patch Artifact
+              </button>
+            </div>
+          </div>
+
+          <div class="upload-layout">
+            <!-- Dropzone Card -->
+            <div class="card">
+              <div id="dropzone" class="dropzone" tabindex="0">
+                <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.pdf" hidden />
+                <div class="dropzone-icon"><i data-lucide="upload-cloud"></i></div>
+                <h3>Drag &amp; Drop Identity Document Here</h3>
+                <p class="muted-text">Supported formats: JPG, JPEG, PNG, PDF (Max 10 MB)</p>
+                <button type="button" id="browse-files-btn" class="btn btn-primary">Browse Files</button>
+              </div>
+
+              <!-- File Preview Box -->
+              <div id="upload-preview-box" class="upload-preview-box hidden">
+                <div class="preview-media-wrap">
+                  <img id="upload-preview-img" alt="Document preview" class="hidden" />
+                  <canvas id="upload-preview-canvas" class="hidden"></canvas>
+                </div>
+                <div class="preview-meta">
+                  <div class="preview-meta-row">
+                    <div>
+                      <strong id="upload-filename">document.png</strong>
+                      <span id="upload-filesize" class="muted-text">0 KB</span>
+                    </div>
+                    <div class="preview-actions">
+                      <button type="button" id="replace-file-btn" class="btn btn-secondary btn-sm">Replace</button>
+                      <button type="button" id="remove-file-btn" class="btn btn-danger btn-sm">Remove</button>
+                    </div>
+                  </div>
+                  <div class="progress-bar-wrap">
+                    <div id="upload-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+                  </div>
+                  <span id="upload-progress-label" class="muted-text small-text">Ready</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Configuration & Consent Card -->
+            <div class="card stack-md">
+              <h3>Screening Configuration</h3>
+
+              <div class="form-group">
+                <label for="doc-type-select">Document Type</label>
+                <select id="doc-type-select">
+                  <option value="Identity Card">Identity Card</option>
+                  <option value="Passport">Passport</option>
+                  <option value="Driving Licence">Driving Licence</option>
+                  <option value="Other Document">Other Document</option>
+                </select>
+              </div>
+
+              <div class="privacy-notice">
+                <i data-lucide="shield"></i>
+                <div>
+                  <strong>Privacy &amp; Temporary Processing</strong>
+                  <p>Files are processed locally in your browser. By default, raw document images are discarded after screening unless you opt to retain preview thumbnails in history.</p>
+                </div>
+              </div>
+
+              <label class="checkbox-box">
+                <input type="checkbox" id="upload-consent-check" />
+                <span>I confirm this is a synthetic/authorized test document and I consent to automated OCR &amp; screening analysis.</span>
+              </label>
+
+              <label class="checkbox-box subtle">
+                <input type="checkbox" id="upload-retain-check" />
+                <span>Retain thumbnail preview in local Screening History (optional).</span>
+              </label>
+
+              <button id="start-screening-btn" class="btn btn-primary btn-lg btn-block" disabled>
+                <i data-lucide="scan-search"></i>
+                <span>Start Document Screening</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. DOCUMENT SCREENING WORKSPACE (OCR + ANALYSIS) -->
+        <section id="page-screening" class="app-page hidden">
+          <div class="page-header-row">
+            <div>
+              <h1>Document Screening &amp; OCR Extraction</h1>
+              <p class="muted-text">Review and edit OCR-extracted fields before finalizing the screening risk score.</p>
+            </div>
+            <div class="quick-actions">
+              <button id="reextract-ocr-btn" class="btn btn-secondary"><i data-lucide="refresh-cw"></i> Re-extract Text</button>
+              <button id="finalize-screening-btn" class="btn btn-primary"><i data-lucide="check-square"></i> Calculate Risk &amp; View Results</button>
+            </div>
+          </div>
+
+          <div id="screening-empty-guard" class="card empty-state hidden">
+            <i data-lucide="scan-line"></i>
+            <h4>No Document Loaded for Screening</h4>
+            <p>Please upload a document or load a demonstration sample first.</p>
+            <button class="btn btn-primary" data-nav="upload">Go to Upload Document</button>
+          </div>
+
+          <div id="screening-workspace" class="screening-grid hidden">
+            <!-- Left: Preview & Live Processing Status -->
+            <div class="card stack-md">
+              <div class="card-header">
+                <h3>Document Preview</h3>
+                <span id="ocr-confidence-badge" class="badge neutral">OCR Pending</span>
+              </div>
+              <div class="screening-preview-frame">
+                <img id="screening-img-preview" alt="Uploaded document" />
+              </div>
+              <div id="ocr-progress-box" class="ocr-progress-box">
+                <div class="row-between">
+                  <strong id="ocr-status-text">Initializing Tesseract OCR...</strong>
+                  <span id="ocr-pct-text">0%</span>
+                </div>
+                <div class="progress-bar-wrap">
+                  <div id="ocr-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div class="disclaimer-mini">
+                <i data-lucide="alert-circle"></i>
+                <span>OCR may misread stylized fonts or low-contrast text. Missing fields alone do not prove fraud. You can correct extracted fields on the right.</span>
+              </div>
+            </div>
+
+            <!-- Right: Extracted & Editable Fields -->
+            <div class="card stack-md">
+              <div class="card-header">
+                <h3>Extracted Information (Editable)</h3>
+                <span id="screening-doc-type-badge" class="badge blue">Identity Card</span>
+              </div>
+
+              <div id="ocr-missing-alert" class="warn-banner hidden">
+                <i data-lucide="alert-triangle"></i>
+                <span id="ocr-missing-text">Some expected fields were not automatically detected.</span>
+              </div>
+
+              <div class="fields-form-grid">
+                <div class="form-group">
+                  <label for="ext-name">Full Name</label>
+                  <input type="text" id="ext-name" placeholder="Not detected — enter if visible" />
+                </div>
+                <div class="form-group">
+                  <label for="ext-doc-id">Document / ID Number</label>
+                  <input type="text" id="ext-doc-id" placeholder="Not detected" />
+                </div>
+                <div class="form-group">
+                  <label for="ext-dob">Date of Birth (YYYY-MM-DD)</label>
+                  <input type="text" id="ext-dob" placeholder="e.g. 1998-04-15" />
+                </div>
+                <div class="form-group">
+                  <label for="ext-expiry">Expiry Date (YYYY-MM-DD)</label>
+                  <input type="text" id="ext-expiry" placeholder="e.g. 2030-04-15" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="ext-other">Other Detected Fields / Authority</label>
+                <input type="text" id="ext-other" placeholder="Issuing region, nationality, class, etc." />
+              </div>
+
+              <div class="form-group">
+                <label for="ext-raw-text">Raw Extracted OCR Text</label>
+                <textarea id="ext-raw-text" rows="6" placeholder="OCR text will appear here..."></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. SCREENING RESULTS PAGE -->
+        <section id="page-results" class="app-page hidden">
+          <div class="page-header-row no-print">
+            <div>
+              <h1>Document Screening Results</h1>
+              <p class="muted-text">Detailed breakdown of automated screening checks, risk score, and recommended manual review steps.</p>
+            </div>
+            <div class="quick-actions">
+              <button id="res-download-pdf-btn" class="btn btn-primary"><i data-lucide="download"></i> Download PDF Report</button>
+              <button id="res-print-btn" class="btn btn-secondary"><i data-lucide="printer"></i> Print Report</button>
+              <button class="btn btn-secondary" data-nav="history"><i data-lucide="history"></i> View History</button>
+              <button class="btn btn-secondary" data-nav="upload"><i data-lucide="plus"></i> Screen Another</button>
+            </div>
+          </div>
+
+          <div id="results-empty-guard" class="card empty-state hidden">
+            <i data-lucide="file-search"></i>
+            <h4>No Screening Result Selected</h4>
+            <p>Complete a document screening or select a record from Screening History.</p>
+            <button class="btn btn-primary" data-nav="upload">Screen a Document</button>
+          </div>
+
+          <div id="results-content" class="stack-lg hidden">
+            <!-- Summary Banner Card -->
+            <div class="card results-hero-card">
+              <div class="results-doc-thumb">
+                <img id="res-doc-preview" alt="Screened document thumbnail" class="hidden" />
+                <div id="res-doc-placeholder" class="thumb-placeholder">
+                  <i data-lucide="file-shield"></i>
+                  <span>Temporary preview purged for privacy</span>
+                </div>
+              </div>
+              <div class="results-meta-grid">
+                <div>
+                  <span class="meta-label">Document Name</span>
+                  <strong id="res-doc-name">-</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Document Type</span>
+                  <strong id="res-doc-type">-</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Screening Reference ID</span>
+                  <strong id="res-ref-id" class="mono">-</strong>
+                </div>
+                <div>
+                  <span class="meta-label">Screening Date</span>
+                  <strong id="res-date">-</strong>
+                </div>
+              </div>
+              <div class="results-score-box">
+                <div id="res-score-ring" class="score-ring">
+                  <span id="res-score-num">0</span>
+                  <small>/ 100</small>
+                </div>
+                <span id="res-risk-badge" class="badge green">Low Risk</span>
+                <div class="score-counts">
+                  <span id="res-count-pass">0 Passed</span> &bull;
+                  <span id="res-count-review">0 Review</span> &bull;
+                  <span id="res-count-flag">0 Flagged</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6 Individual Analysis Cards -->
+            <div class="checks-grid" id="res-checks-grid"></div>
+
+            <!-- AI Screening Summary -->
+            <div class="card ai-summary-card">
+              <div class="card-header">
+                <div class="row-gap">
+                  <span class="ai-spark-icon"><i data-lucide="sparkles"></i></span>
+                  <div>
+                    <h3>AI Screening Summary</h3>
+                    <span id="ai-engine-mode" class="muted-text small-text">Generated via Transparent Rule Explainer</span>
+                  </div>
+                </div>
+                <button id="ai-regenerate-btn" class="btn btn-secondary btn-sm no-print">
+                  <i data-lucide="refresh-cw"></i> Refresh Explanation
+                </button>
+              </div>
+              <div id="res-ai-summary" class="ai-summary-body"></div>
+              <div class="disclaimer-box compact">
+                <i data-lucide="alert-triangle"></i>
+                <span><strong>Disclaimer:</strong> This screening score reflects technical and formatting risk indicators only—not the probability of fraud. Automated checks cannot replace human inspection or official issuer verification.</span>
+              </div>
+            </div>
+
+            <!-- Transparent Scoring Breakdown -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Transparent Risk Score Formula</h3>
+                <span class="badge neutral">0–29 Low | 30–59 Medium | 60–100 High</span>
+              </div>
+              <div id="res-formula-breakdown" class="formula-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. SCREENING HISTORY PAGE -->
+        <section id="page-history" class="app-page hidden">
+          <div class="page-header-row">
+            <div>
+              <h1>Screening History</h1>
+              <p class="muted-text">Search, filter, inspect, or delete your previously screened documents.</p>
+            </div>
+          </div>
+
+          <div class="card stack-md">
+            <div class="filters-bar">
+              <div class="search-input-wrap">
+                <i data-lucide="search"></i>
+                <input type="text" id="hist-search" placeholder="Search by filename or Reference ID..." />
+              </div>
+              <select id="hist-filter-risk">
+                <option value="all">All Risk Levels</option>
+                <option value="Low Risk">Low Risk</option>
+                <option value="Medium Risk">Medium Risk</option>
+                <option value="High Risk">High Risk</option>
+              </select>
+              <select id="hist-filter-type">
+                <option value="all">All Document Types</option>
+                <option value="Identity Card">Identity Card</option>
+                <option value="Passport">Passport</option>
+                <option value="Driving Licence">Driving Licence</option>
+                <option value="Other Document">Other Document</option>
+              </select>
+              <input type="date" id="hist-filter-date" title="Filter by upload date" />
+              <select id="hist-sort">
+                <option value="newest">Sort: Latest First</option>
+                <option value="oldest">Sort: Oldest First</option>
+                <option value="highest">Sort: Highest Risk Score</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Reference ID</th>
+                    <th>Document Name</th>
+                    <th>Type</th>
+                    <th>Upload Date</th>
+                    <th>Score</th>
+                    <th>Risk Level</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+            <div id="history-empty" class="empty-state hidden">
+              <i data-lucide="search-x"></i>
+              <h4>No Matching Records Found</h4>
+              <p>Try adjusting your search filters or screen a new document.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. VERIFICATION REPORTS PAGE -->
+        <section id="page-reports" class="app-page hidden">
+          <div class="page-header-row">
+            <div>
+              <h1>Verification Reports</h1>
+              <p class="muted-text">Download formal PDF screening reports or inspect generated report logs.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Report Reference</th>
+                    <th>Document Name</th>
+                    <th>Document Type</th>
+                    <th>Generated Date</th>
+                    <th>Risk Classification</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-tbody"></tbody>
+              </table>
+            </div>
+            <div id="reports-empty" class="empty-state hidden">
+              <i data-lucide="file-bar-chart"></i>
+              <h4>No Verification Reports Available</h4>
+              <p>Reports are automatically created whenever you complete a document screening.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. PROFILE PAGE -->
+        <section id="page-profile" class="app-page hidden">
+          <div class="page-header-row">
+            <div>
+              <h1>User Profile</h1>
+              <p class="muted-text">Manage your account information and review screening statistics.</p>
+            </div>
+          </div>
+
+          <div class="profile-grid">
+            <div class="card profile-summary-card">
+              <div id="profile-avatar-lg" class="avatar-circle lg">U</div>
+              <h2 id="profile-display-name">User Name</h2>
+              <p id="profile-display-email" class="muted-text">user@example.com</p>
+              <div class="profile-stats-row">
+                <div>
+                  <span class="muted-text small-text">Account Created</span>
+                  <strong id="profile-created-at">-</strong>
+                </div>
+                <div>
+                  <span class="muted-text small-text">Total Screened</span>
+                  <strong id="profile-total-docs">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Edit Profile</h3>
+              <form id="profile-edit-form" class="stack-md">
+                <div class="form-group">
+                  <label for="profile-name-input">Full Name</label>
+                  <input type="text" id="profile-name-input" required minlength="2" />
+                </div>
+                <div class="form-group">
+                  <label for="profile-email-input">Email Address</label>
+                  <input type="email" id="profile-email-input" disabled />
+                  <small class="muted-text">Email serves as your unique account identifier.</small>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. SETTINGS PAGE -->
+        <section id="page-settings" class="app-page hidden">
+          <div class="page-header-row">
+            <div>
+              <h1>Application Settings</h1>
+              <p class="muted-text">Configure password security, privacy defaults, notifications, and optional AI explanation endpoints.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Change Password -->
+            <div class="card">
+              <h3>Change Password</h3>
+              <form id="change-password-form" class="stack-md">
+                <div class="form-group">
+                  <label for="set-curr-pass">Current Password</label>
+                  <input type="password" id="set-curr-pass" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-new-pass">New Password (min 6 chars)</label>
+                  <input type="password" id="set-new-pass" required minlength="6" />
+                </div>
+                <button type="submit" class="btn btn-primary">Update Password</button>
+              </form>
+            </div>
+
+            <!-- Privacy & Notifications -->
+            <div class="card stack-md">
+              <h3>Privacy &amp; Notification Preferences</h3>
+              <label class="switch-row">
+                <div>
+                  <strong>High-Risk Screening Alerts</strong>
+                  <p class="muted-text small-text">Display notification banner when a screening scores &ge; 60.</p>
+                </div>
+                <input type="checkbox" id="set-notif-alerts" checked />
+              </label>
+              <label class="switch-row">
+                <div>
+                  <strong>Auto-Purge Raw Document Previews</strong>
+                  <p class="muted-text small-text">Do not retain document thumbnails in local storage by default.</p>
+                </div>
+                <input type="checkbox" id="set-auto-purge" checked />
+              </label>
+              <label class="switch-row">
+                <div>
+                  <strong>Redact Personal Fields in Summaries</strong>
+                  <p class="muted-text small-text">Mask detected ID numbers when generating AI explanations.</p>
+                </div>
+                <input type="checkbox" id="set-redact-pii" checked />
+              </label>
+            </div>
+
+            <!-- Optional Gemini API Proxy / Session Configuration -->
+            <div class="card stack-md">
+              <h3>Optional AI Explanation Service (Gemini API)</h3>
+              <p class="muted-text small-text">
+                By default, ShieldScan AI runs a 100% local rule-based explanation engine so no API keys are ever exposed in frontend code. Optionally, you may configure your own secure backend proxy URL (recommended) or a session-only Gemini key for live LLM summaries.
+              </p>
+              <div class="form-group">
+                <label for="set-ai-proxy">Backend Proxy URL (Optional)</label>
+                <input type="url" id="set-ai-proxy" placeholder="https://your-backend.example.com/api/explain" />
+              </div>
+              <div class="form-group">
+                <label for="set-ai-key">Session-Only Gemini API Key (Stored in memory only, never saved to disk)</label>
+                <input type="password" id="set-ai-key" placeholder="Optional — leave blank to use local fallback" />
+              </div>
+              <button type="button" id="save-ai-settings-btn" class="btn btn-secondary">Save AI Preferences</button>
+            </div>
+
+            <!-- Account Actions -->
+            <div class="card stack-md">
+              <h3>Data &amp; Session Management</h3>
+              <p class="muted-text small-text">Remove all your local screening history or sign out of the current session.</p>
+              <div class="quick-actions">
+                <button type="button" id="clear-history-btn" class="btn btn-danger">Clear My Screening History</button>
+                <button type="button" id="settings-logout-btn" class="btn btn-secondary">Logout</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
